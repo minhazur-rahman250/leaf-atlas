@@ -1,4 +1,15 @@
 ---
-import Base from '../layouts/Base.astro'; import { base } from '../lib/data';
+import Base from '../layouts/Base.astro';
+import { base } from '../lib/data';
 ---
-<Base title="Page not found | Leaf Atlas" description="This page does not exist."><section class="phead dark"><div class="wrap"><h1>This page has fallen off the tree</h1><p class="lede">The address may be wrong. <a href={`${base}/`}>Find a leaf problem</a></p></div></section></Base>
+
+<Base title="Page not found | Leaf Atlas" description="This page does not exist.">
+  <section class="phead dark">
+    <div class="wrap">
+      <h1>This page has fallen off the tree</h1>
+      <p class="lede">
+        The address may be wrong. <a href={`${base}/`}>Find a leaf problem</a>
+      </p>
+    </div>
+  </section>
+</Base>

@@ -37,17 +37,29 @@ const picks = {
   'horse-chestnut-leafminer': [5, 'The adult moth, a few millimetres long'],
 };
 const { records } = JSON.parse(await readFile(new URL('../data/records.json', import.meta.url)));
-const out = {}, q = Object.entries(picks);
-await Promise.all(Array.from({ length: 6 }, async () => {
-  for (let e; (e = q.shift()); ) {
-    const [id, [i, shows]] = e, p = records[id].photos[i];
-    const r = await fetch(p.url.replace('/original.', '/large.'), { signal: AbortSignal.timeout(30000) });
-    if (!r.ok) throw new Error(id + ' ' + r.status);
-    const src = Buffer.from(await r.arrayBuffer());
-    const { width, height } = await sharp(src).rotate().resize(960, 720, { fit: 'cover' }).webp({ quality: 74 }).toFile(`public/photos/${id}.webp`);
-    await sharp(src).rotate().resize(360, 270, { fit: 'cover' }).webp({ quality: 66 }).toFile(`public/photos/${id}-s.webp`);
-    out[id] = { shows, by: p.by, licence: p.licence, page: p.page, width, height };
-  }
-}));
+const out = {},
+  q = Object.entries(picks);
+await Promise.all(
+  Array.from({ length: 6 }, async () => {
+    for (let e; (e = q.shift());) {
+      const [id, [i, shows]] = e,
+        p = records[id].photos[i];
+      const r = await fetch(p.url.replace('/original.', '/large.'), { signal: AbortSignal.timeout(30000) });
+      if (!r.ok) throw new Error(id + ' ' + r.status);
+      const src = Buffer.from(await r.arrayBuffer());
+      const { width, height } = await sharp(src)
+        .rotate()
+        .resize(960, 720, { fit: 'cover' })
+        .webp({ quality: 74 })
+        .toFile(`public/photos/${id}.webp`);
+      await sharp(src)
+        .rotate()
+        .resize(360, 270, { fit: 'cover' })
+        .webp({ quality: 66 })
+        .toFile(`public/photos/${id}-s.webp`);
+      out[id] = { shows, by: p.by, licence: p.licence, page: p.page, width, height };
+    }
+  }),
+);
 await writeFile('data/photos.json', JSON.stringify(Object.fromEntries(Object.entries(out).sort()), null, 1));
 console.log(Object.keys(out).length, 'photos');

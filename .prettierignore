@@ -1,0 +1,7 @@
+dist
+.astro
+data/*.json
+package-lock.json
+*.md
+*.yml
+data/problems.mjs

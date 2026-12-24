@@ -1,10 +1,35 @@
 ---
-import Base from '../../layouts/Base.astro'; import Card from '../../components/Card.astro';
-import { problems, signs } from '../../lib/data'; import { leafSvg } from '../../lib/leaf';
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { problems, signs } from '../../lib/data';
+import { leafSvg } from '../../lib/leaf';
 export const getStaticPaths = () => Object.keys(signs).map((id) => ({ params: { id } }));
-const { id } = Astro.params; const s = signs[id!]!; const list = problems.filter((p) => p.signs.includes(id!));
+const { id } = Astro.params;
+const s = signs[id!]!;
+const list = problems.filter((p) => p.signs.includes(id!));
 ---
-<Base title={`${s.name} on leaves: ${list.length} possible causes | Leaf Atlas`} description={`${s.hint}. Compare ${list.length} leaf problems that cause this.`}>
-  <section class="phead dark"><div class="wrap grid"><div><h1>{s.name}</h1><p class="lede">{s.hint}. {list.length} problems in the atlas can cause this.</p></div><figure set:html={leafSvg([id!], `Drawing of a leaf: ${s.name}`)} /></div></section>
-  <div class="wrap"><h2 class="count">Possible causes</h2><ul class="cards">{list.map((p) => <Card p={p} />)}</ul></div>
+
+<Base
+  title={`${s.name} on leaves: ${list.length} possible causes | Leaf Atlas`}
+  description={`${s.hint}. Compare ${list.length} leaf problems that cause this.`}
+>
+  <section class="phead dark">
+    <div class="wrap grid">
+      <div>
+        <h1>{s.name}</h1>
+        <p class="lede">
+          {s.hint}. {list.length} problems in the atlas can cause this.
+        </p>
+      </div>
+      <figure set:html={leafSvg([id!], `Drawing of a leaf: ${s.name}`)} />
+    </div>
+  </section>
+  <div class="wrap">
+    <h2 class="count">Possible causes</h2>
+    <ul class="cards">
+      {list.map((p) => (
+        <Card p={p} />
+      ))}
+    </ul>
+  </div>
 </Base>

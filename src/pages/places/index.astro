@@ -1,11 +1,54 @@
 ---
-import Base from '../../layouts/Base.astro'; import { base, byCountry, countryName } from '../../lib/data'; import { mapSvg } from '../../lib/map';
-const list = [...byCountry].map(([code, l]) => ({ code, name: countryName(code), n: l.length })).sort((a, b) => a.name.localeCompare(b.name));
+import Base from '../../layouts/Base.astro';
+import { base, byCountry, countryName } from '../../lib/data';
+import { mapSvg } from '../../lib/map';
+const list = [...byCountry]
+  .map(([code, l]) => ({ code, name: countryName(code), n: l.length }))
+  .sort((a, b) => a.name.localeCompare(b.name));
 const levels = Object.fromEntries(list.map((c) => [c.code, c.n >= 30 ? 100 : c.n >= 12 ? 10 : 1]));
 ---
-<Base title="Leaf problems by country | Leaf Atlas" description="Choose a country to see which leaf problems have been recorded there.">
-  <section class="phead dark"><div class="wrap"><h1>Leaf problems by country</h1><p class="lede">Choose a country to see what has been recorded there.</p></div></section>
-  <div class="wrap body"><section><Fragment set:html={mapSvg(levels, [], 'World map shaded by how many atlas problems are recorded in each country. The full list follows.')} />
-    <div class="key"><span><i style="background:#a83a10"></i>30 problems or more</span><span><i style="background:#d97a48"></i>12 to 29</span><span><i style="background:#e9b48f"></i>1 to 11</span><span><i style="background:#c3d2bb"></i>No open record</span></div>
-    <ul class="places">{list.map((c) => <li><a href={`${base}/places/${c.code.toLowerCase()}/`}>{c.name}</a><span>{c.n}</span></li>)}</ul></section></div>
+
+<Base
+  title="Leaf problems by country | Leaf Atlas"
+  description="Choose a country to see which leaf problems have been recorded there."
+>
+  <section class="phead dark">
+    <div class="wrap">
+      <h1>Leaf problems by country</h1>
+      <p class="lede">Choose a country to see what has been recorded there.</p>
+    </div>
+  </section>
+  <div class="wrap body">
+    <section>
+      <Fragment
+        set:html={mapSvg(
+          levels,
+          [],
+          'World map shaded by how many atlas problems are recorded in each country. The full list follows.',
+        )}
+      />
+      <div class="key">
+        <span>
+          <i style="background:#a83a10"></i>30 problems or more
+        </span>
+        <span>
+          <i style="background:#d97a48"></i>12 to 29
+        </span>
+        <span>
+          <i style="background:#e9b48f"></i>1 to 11
+        </span>
+        <span>
+          <i style="background:#c3d2bb"></i>No open record
+        </span>
+      </div>
+      <ul class="places">
+        {list.map((c) => (
+          <li>
+            <a href={`${base}/places/${c.code.toLowerCase()}/`}>{c.name}</a>
+            <span>{c.n}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
 </Base>

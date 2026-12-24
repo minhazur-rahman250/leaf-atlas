@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro'; import { fetched, problems, recordsOf } from '../lib/data';
+const total = problems.reduce((s, p) => s + (recordsOf(p.id)?.total ?? 0), 0);
+---
+<Base title="About the data | Leaf Atlas" description="Where the records, photos and advice in Leaf Atlas come from, and what they cannot tell you.">
+  <section class="phead dark"><div class="wrap"><h1>About the data</h1><p class="lede">What this site knows, and what it does not.</p></div></section>
+  <div class="wrap body prose">
+    <h2>What is covered</h2><p>{problems.length} common and important leaf problems of crops, garden plants and trees. The world has many thousands more, so a problem that is missing here can still be real.</p>
+    <h2>Places</h2><p>{total.toLocaleString('en')} records of the organisms come from the Global Biodiversity Information Facility, read on {fetched}. They mix museum samples, research and sightings by the public. Countries that share a lot of data look worse than they are, and countries that share little look healthier. A record can also be old, or come from a different host plant.</p><p>Sample locations are rounded to about 11 km.</p>
+    <h2>Advice</h2><p>The signs and solutions summarise widely taught plant health practice. They have not been reviewed by an agronomist for your region. Permitted products differ by country, so read the label and check local rules first.</p>
+    <h2>Photos</h2><p>Photos carry CC0 or CC BY licences and were checked one by one. Where no open photo clearly showed the problem, the page uses a drawing and says so. Every photo names its author.</p>
+    <h2>Mistakes</h2><p>If you find one, please <a href="https://github.com/minhazur-rahman250/leaf-atlas/issues">open an issue</a>.</p>
+  </div>
+</Base>

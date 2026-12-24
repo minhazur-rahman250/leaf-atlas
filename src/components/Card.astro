@@ -1,0 +1,12 @@
+---
+import { base, causes, photoOf, type Problem } from '../lib/data';
+import { leafSvg } from '../lib/leaf';
+interface Props { p: Problem; extra?: string }
+const { p, extra } = Astro.props; const photo = photoOf(p.id);
+const text = [p.name, p.agent, ...p.hosts, causes[p.cause]].join(' ').toLowerCase();
+---
+<li class="card" data-signs={p.signs.join(' ')} data-hosts={p.hosts.join('|')} data-text={text}>
+  <div class="pic">{photo ? <img src={`${base}/photos/${p.id}-s.webp`} width="360" height="270" alt="" loading="lazy" decoding="async" /> : <Fragment set:html={leafSvg(p.signs)} />}</div>
+  <div class="txt"><h3><a href={`${base}/problems/${p.id}/`}>{p.name}</a></h3><p>{p.hosts.slice(0, 4).join(', ')}</p>
+    <span class={`risk ${p.risk}`}>{{ mild: 'Mild', moderate: 'Can reduce harvest', severe: 'Can destroy a crop' }[p.risk]}</span>{extra && <p>{extra}</p>}</div>
+</li>

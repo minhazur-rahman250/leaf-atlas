@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import { base, causes, countriesOf, fetched, isThin, knownRange, licenceName, photoOf, problems, recordsOf, signs, type Problem } from '../../lib/data';
+import { leafSvg } from '../../lib/leaf'; import { mapSvg } from '../../lib/map';
+export const getStaticPaths = () => problems.map((p) => ({ params: { id: p.id }, props: { p } }));
+const { p } = Astro.props as { p: Problem }; const photo = photoOf(p.id), r = recordsOf(p.id); const countries = r ? countriesOf(r) : [];
+const fmt = (n: number) => n.toLocaleString('en');
+const placesByCountry = Map.groupBy(r?.places ?? [], (x) => x.c);
+---
+<Base title={`${p.name}: signs, fixes and where it occurs | Leaf Atlas`} description={p.look} image={photo && `${base}/photos/${p.id}.webp`}>
+  <section class="phead dark"><div class="wrap grid"><div><h1>{p.name}</h1><p class="lede">{p.look}</p>
+    <div class="facts"><span><b>Cause</b> {causes[p.cause]}{r && <>, <i>{r.name}</i></>}</span><span><b>Plants</b> {p.hosts.join(', ')}</span><span><b>Risk</b> {{ mild: 'mild', moderate: 'can reduce harvest', severe: 'can destroy a crop' }[p.risk]}</span></div></div>
+    <figure>{photo ? <img src={`${base}/photos/${p.id}.webp`} width={photo.width} height={photo.height} alt={photo.shows} /> : <Fragment set:html={leafSvg(p.signs, `Drawing of a leaf with: ${p.signs.map((s) => signs[s]!.name.toLowerCase()).join(', ')}`)} />}
+      <figcaption>{photo ? <>{photo.shows}. Photo: <a href={photo.page}>{photo.by}</a>, <a href={photo.licence}>{licenceName(photo.licence)}</a></> : 'Drawing of the typical signs. We had no open photo we could verify.'}</figcaption></figure></div></section>
+  <div class="wrap body">
+    <section class="check"><h2>Check it is not something else</h2><p>Easily confused with: {p.confused}</p></section>
+    <section class="do"><div><h3>Do this now</h3><ul>{p.act.map((x) => <li>{x}</li>)}</ul></div><div><h3>Stop it coming back</h3><ul>{p.prevent.map((x) => <li>{x}</li>)}</ul></div><div><h3>Sprays and treatment</h3><p>{p.treat}</p></div><div><h3>When it appears</h3><p>{p.weather}</p></div></section>
+    <section><h2>Where it is recorded</h2>
+      {!r ? <p>This is not caused by a living thing, so it has no map. It can happen anywhere the growing conditions are wrong.</p> : isThin(r) ? <p>Open databases hold only {fmt(r.total)} records, too few for an honest map. {knownRange[p.id]}</p> : <>
+        <p class="note">{fmt(r.total)} records in {countries.length} countries and territories. A country with no records may still have it: some countries simply share more data.</p><br />
+        <Fragment set:html={mapSvg(r.countries, r.places, `World map of ${p.name} records in ${countries.length} countries. The full list follows.`)} />
+        <div class="key"><span><i style="background:#a83a10"></i>100 records or more</span><span><i style="background:#d97a48"></i>10 to 99</span><span><i style="background:#e9b48f"></i>1 to 9</span><span><i style="background:#c3d2bb"></i>No open record</span>{r.places.length > 0 && <span><i style="background:#10291a;border-radius:50%"></i>Sample location, rounded to about 11 km</span>}</div>
+        <ul class="places">{countries.map((c) => <li><a href={`${base}/places/${c.code.toLowerCase()}/`}>{c.name}</a><span>{fmt(c.n)}</span></li>)}</ul>
+        {placesByCountry.size > 0 && <details><summary>Sample states and regions</summary><ul class="places">{[...placesByCountry].map(([code, list]) => <li><span>{countries.find((c) => c.code === code)?.name ?? code}: {[...new Set(list.map((x) => x.n))].slice(0, 6).join(', ')}</span></li>)}</ul></details>}
+        <p class="note"><br />Source: <a href={`https://www.gbif.org/species/${r.key}`}>GBIF records for {r.name}</a>, read on {fetched}.</p></>}
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro'; import Card from '../../components/Card.astro'; import { byCountry, countryName, fetched } from '../../lib/data';
+export const getStaticPaths = () => [...byCountry.keys()].map((c) => ({ params: { code: c.toLowerCase() } }));
+const code = Astro.params.code!.toUpperCase(), name = countryName(code), list = byCountry.get(code)!;
+---
+<Base title={`Leaf problems recorded in ${name} | Leaf Atlas`} description={`${list.length} leaf problems with open records in ${name}, and how to treat them.`}>
+  <section class="phead dark"><div class="wrap"><h1>{name}</h1><p class="lede">{list.length} {list.length === 1 ? 'problem' : 'problems'} in the atlas {list.length === 1 ? 'has' : 'have'} open records here. Others may be present but not shared.</p></div></section>
+  <div class="wrap"><h2 class="count">Most recorded first</h2><ul class="cards">{list.map(({ problem, n }) => <Card p={problem} extra={`${n.toLocaleString('en')} ${n === 1 ? 'record' : 'records'}`} />)}</ul><p class="note" style="padding-bottom:3rem">GBIF records read on {fetched}.</p></div>
+</Base>

@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro'; import Card from '../components/Card.astro';
+import { base, problems, signs, byCountry } from '../lib/data'; import { leafSvg } from '../lib/leaf';
+const hosts = [...new Set(problems.flatMap((p) => p.hosts))].sort();
+---
+<Base title="Leaf Atlas: find out what is wrong with your leaf" description="Pick what you see on the leaf. Get the likely problem, what to do about it, and where in the world it is recorded.">
+  <section class="hero dark"><div class="wrap">
+    <h1>What do you see on the leaf?</h1>
+    <p class="lede">Hold it up to the light and pick what matches. {problems.length} leaf problems, how to fix them, and records from {byCountry.size} countries and territories.</p>
+    <ul class="signs">{Object.entries(signs).map(([id, s]) => <li><a class="sign" data-sign={id} href={`${base}/signs/${id}/`}><Fragment set:html={leafSvg([id])} /><span><b>{s.name}</b><small>{s.hint}</small></span></a></li>)}</ul>
+  </div></section>
+  <form class="filters" id="filters" hidden><div class="wrap">
+    <label>Plant<select id="host"><option value="">Any plant</option>{hosts.map((h) => <option>{h}</option>)}</select></label>
+    <label>Search by name<input id="q" type="search" placeholder="late blight, rice, aphid" autocomplete="off" /></label>
+    <button class="btn" type="reset">Clear all</button></div></form>
+  <section class="wrap" id="results"><h2 class="count" id="count" aria-live="polite">All {problems.length} problems</h2>
+    <ul class="cards">{problems.map((p) => <Card p={p} />)}</ul></section>
+</Base>
+<script>
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const form = $<HTMLFormElement>('#filters'), host = $<HTMLSelectElement>('#host'), q = $<HTMLInputElement>('#q'), count = $('#count'), list = $('.cards');
+  const signs = [...document.querySelectorAll<HTMLElement>('.sign')], cards = [...document.querySelectorAll<HTMLElement>('.card')];
+  const picked = new Set<string>(new URLSearchParams(location.search).get('signs')?.split(',').filter((s) => signs.some((x) => x.dataset.sign === s)) ?? []);
+  host.value = new URLSearchParams(location.search).get('plant') ?? ''; if (host.selectedIndex < 0) host.value = '';
+  form.hidden = false;
+  function apply() {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
+    const scored = cards.map((el, i) => {
+      const s = el.dataset.signs!.split(' '), hit = [...picked].filter((x) => s.includes(x)).length;
+      const okHost = !host.value || el.dataset.hosts!.split('|').some((h) => h === host.value || h === 'All plants');
+      const show = okHost && (!picked.size || hit > 0) && words.every((w) => el.dataset.text!.includes(w));
+      el.hidden = !show; if (show) n++; return { el, i, hit };
+    });
+    // Problems that match more of the chosen signs come first.
+    scored.sort((a, b) => b.hit - a.hit || a.i - b.i).forEach(({ el }) => list.append(el));
+    signs.forEach((el) => el.setAttribute('aria-pressed', String(picked.has(el.dataset.sign!))));
+    const filtered = picked.size || host.value || words.length;
+    count.textContent = !filtered ? `All ${cards.length} problems` : n ? `${n} possible ${n === 1 ? 'problem' : 'problems'}${picked.size > 1 ? ', best match first' : ''}` : 'Nothing matches. Remove a sign or choose Any plant.';
+    const u = new URLSearchParams(); if (picked.size) u.set('signs', [...picked].join(',')); if (host.value) u.set('plant', host.value);
+    history.replaceState(null, '', u.size ? `?${u}` : location.pathname);
+  }
+  // Without JavaScript the leaves are plain links to a page per sign. With it they become toggles.
+  signs.forEach((a) => {
+    a.setAttribute('role', 'button');
+    const toggle = (e: Event) => { e.preventDefault(); const s = a.dataset.sign!; picked.has(s) ? picked.delete(s) : picked.add(s); apply(); };
+    a.addEventListener('click', (e) => { if (!e.ctrlKey && !e.metaKey) toggle(e); });
+    a.addEventListener('keydown', (e) => { if (e.key === ' ') toggle(e); });
+  });
+  form.addEventListener('input', apply); form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('reset', () => { picked.clear(); setTimeout(apply); });
+  apply();
+</script>

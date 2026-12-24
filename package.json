@@ -1,0 +1,40 @@
+{
+  "name": "leaf-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Identify leaf problems by what you see, fix them, and see where in the world they are recorded.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "astro": "^7.5.3",
+    "d3-geo": "^3.1.2",
+    "i18n-iso-countries": "^7.14.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@types/d3-geo": "^3.1.1",
+    "@types/node": "^26.6.12",
+    "@types/topojson-client": "^3.1.5",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run tests/unit",
+    "test:e2e": "playwright test",
+    "data": "node scripts/fetch-gbif.mjs && node scripts/fetch-photos.mjs"
+  }
+}
